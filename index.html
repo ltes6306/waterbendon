@@ -1,14 +1,13 @@
-html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>小黑雞訂便當小幫手 | 手繪風團購點餐</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: 'Chiron GoRound TC', sans-serif;
@@ -214,52 +213,124 @@ html
             <p id="order-total-price" class="text-2xl font-black text-[#FF595E]">$0</p>
           </div>
         </div>
-請謹慎使用程式碼。
-✅ 送出訂單
+        <button onclick="submitOrder()" class="sketch-btn w-full py-3 bg-[#8AC926] text-lg font-black">
+          ✅ 送出訂單
+        </button>
+      </div>
+    </section>
 
-🍱 今日便當統計總表
+    <!-- ==================== 分頁 2：今日訂單與主揪管理 ==================== -->
+    <section id="view-summary" class="hidden space-y-5">
 
-🔄 重新整理
-📋 複製給店家的清單
+      <!-- 統計總表 -->
+      <div class="sketch-box p-5">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 border-[#1A1A1A] pb-3 mb-4">
+          <h2 class="text-lg font-black">🍱 今日便當統計總表</h2>
+          <div class="flex gap-2">
+            <button onclick="loadAllData()" class="sketch-btn bg-white px-3 py-1.5 text-xs">🔄 重新整理</button>
+            <button onclick="copyForShop()" class="sketch-btn bg-[#FFCA3A] px-3 py-1.5 text-xs">📋 複製給店家的清單</button>
+          </div>
+        </div>
 
-目前尚無訂單...
-總計：0 個便當
-總金額：$0
+        <div id="item-summary-list" class="bg-[#F4F4F0] border-2 border-[#1A1A1A] rounded-xl p-4 space-y-2 text-sm">
+          <p class="text-gray-500">目前尚無訂單...</p>
+        </div>
 
-👥 同事點餐明細（依單位排序）
-還沒有人送出訂單喔～
-🔒 主揪管理專區（上傳新菜單 / 清空訂單）
+        <div class="flex justify-end items-baseline gap-4 mt-3 font-black">
+          <span class="text-sm">總計：<span id="grand-qty" class="text-lg">0</span> 個便當</span>
+          <span class="text-sm">總金額：<span id="grand-total" class="text-2xl text-[#FF595E]">$0</span></span>
+        </div>
+      </div>
 
+      <!-- 同事點餐明細 -->
+      <div class="sketch-box p-5">
+        <h3 class="text-base font-black mb-3">👥 同事點餐明細（依單位排序）</h3>
+        <div id="person-orders-list" class="space-y-2.5 text-sm">
+          <p class="text-gray-500">還沒有人送出訂單喔～</p>
+        </div>
+      </div>
 
-確認
+      <!-- 主揪密碼鎖與管理後台 -->
+      <div class="sketch-box p-5 bg-[#F4F4F0]">
+        <div id="admin-lock-bar" class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-gray-700">🔒 主揪管理專區（上傳新菜單 / 清空訂單）</span>
+          <div class="flex gap-2">
+            <input id="admin-pwd-input" type="password" placeholder="輸入團購密碼" class="sketch-input text-xs w-32 py-1.5" />
+            <button onclick="unlockAdmin()" class="sketch-btn bg-[#1A1A1A] text-white px-3 py-1.5 text-xs">確認</button>
+          </div>
+        </div>
 
-🔓 主揪模式已解鎖
-🗑️ 清空今日所有訂單
-📸 更換今日便當店家（支援 AI 拍照自動生成擬人圖案）
-今日便當店名稱
-Gemini API Key（僅存於主揪瀏覽器）
-✨ AI 辨識並生成可愛圖案
-目前菜單品項（可手動微調或設為招牌推薦）：
-+ 新增品項
+        <div id="admin-panel" class="hidden space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 border-[#1A1A1A] pb-2">
+            <span class="font-black text-sm text-[#FF595E]">🔓 主揪模式已解鎖</span>
+            <button onclick="clearAllOrders()" class="sketch-btn bg-[#FF595E] text-white px-3 py-1 text-xs">🗑️ 清空今日所有訂單</button>
+          </div>
 
+          <!-- AI 菜單辨識與更新 -->
+          <div class="bg-white p-4 rounded-xl border-2 border-[#1A1A1A] space-y-3">
+            <h4 class="font-black text-sm">📸 更換今日便當店家（支援 AI 拍照自動生成擬人圖案）</h4>
 
-💾 儲存並發布今日菜單給全體同事
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold mb-1">今日便當店名稱</label>
+                <input id="edit-store-name" type="text" placeholder="例：正忠排骨飯" class="sketch-input w-full text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Gemini API Key（僅存於主揪瀏覽器）</label>
+                <input id="gemini-api-key" type="password" placeholder="貼上 API Key" onchange="saveGeminiKey()" class="sketch-input w-full text-xs" />
+              </div>
+            </div>
 
-小黑雞點餐小幫手 • 奧樂雞手繪致敬風 © 2026
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <input id="menu-photo-input" type="file" accept="image/*" class="text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-2 file:border-[#1A1A1A] file:bg-[#FFFBEB] file:font-bold cursor-pointer" />
+              <button onclick="scanMenuPhoto()" class="sketch-btn bg-[#8AC926] px-3 py-1.5 text-xs">✨ AI 辨識並生成可愛圖案</button>
+            </div>
+            <p id="ai-scan-msg" class="text-xs text-gray-600"></p>
 
-🎉
-收到你的訂單了！
-小黑雞已經幫你把便當登記進今日總表囉！
-再點一份
-看今日訂單
+            <!-- 菜單編輯列表 -->
+            <div class="pt-2">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold">目前菜單品項（可手動微調或設為招牌推薦）：</span>
+                <button onclick="addAdminMenuRow()" class="sketch-btn bg-white px-2.5 py-1 text-xs">+ 新增品項</button>
+              </div>
+              <div id="admin-menu-editor" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
 
+            <button onclick="saveNewMenuToCloud()" class="sketch-btn w-full py-2.5 bg-[#FFCA3A] text-sm font-black">
+              💾 儲存並發布今日菜單給全體同事
+            </button>
+          </div>
+        </div>
+      </div>
 
-import { initializeApp } from "gstatic.com";
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, deleteDoc, query, orderBy } from "gstatic.com";
-// =========================================================================
-// 【1. 請在這裡貼上你的 Firebase 設定碼 (firebaseConfig)】
-// =========================================================================
-const firebaseConfig = {
+    </section>
+
+    <footer class="text-center text-xs text-gray-500 mt-8">
+      小黑雞點餐小幫手 • 奧樂雞手繪致敬風 © 2026
+    </footer>
+  </main>
+
+  <!-- 送出成功彈窗 -->
+  <div id="success-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="sketch-box p-6 max-w-sm w-full text-center space-y-4 bg-white">
+      <div class="text-4xl">🎉</div>
+      <h3 class="text-xl font-black">收到你的訂單了！</h3>
+      <p class="text-xs text-gray-600">小黑雞已經幫你把便當登記進今日總表囉！</p>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeSuccessModal(false)" class="sketch-btn flex-1 py-2 bg-white text-xs">再點一份</button>
+        <button onclick="closeSuccessModal(true)" class="sketch-btn flex-1 py-2 bg-[#FFCA3A] text-xs">看今日訂單</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 【1. 請在這裡貼上你的 Firebase 設定碼 (firebaseConfig)】
+    // =========================================================================
+   const firebaseConfig = {
   apiKey: "AIzaSyAGa0mbmkuMDd9G3Na2Q6ifnX_BzKzduH8",
   authDomain: "waterbandon-57f19.firebaseapp.com",
   databaseURL: "https://waterbandon-57f19-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -269,358 +340,420 @@ const firebaseConfig = {
   appId: "1:442896037923:web:eb202fbd183734c52f1996",
   measurementId: "G-QMQ89KY1W4"
 };
-// 【2. 設定主揪團購密碼（預設為 8888，可自行修改）】
-const ADMIN_PASSWORD = "9487";
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-// 擬人化可愛手繪 SVG 圖庫
-const CUTE_AVATARS = {
-chicken: {
-label: "雞腿君",
-svg: <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M22 46C16 32 28 16 44 18C58 20 64 34 54 46C48 53 38 52 32 58L22 68C19 71 14 66 17 63L26 53C24 50 23 48 22 46Z" fill="#E07A5F" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/><circle cx="17" cy="67" r="4" fill="#FFF" stroke="#1A1A1A" stroke-width="3"/><circle cx="38" cy="31" r="2.5" fill="#1A1A1A"/><circle cx="48" cy="33" r="2.5" fill="#1A1A1A"/><path d="M40 38Q43 41 46 38" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M35 16L39 10L43 15L47 10L50 17" fill="#FFCA3A" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/></svg>
-},
-pork: {
-label: "排骨君",
-svg: <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="16" y="22" width="48" height="36" rx="14" fill="#D4A373" stroke="#1A1A1A" stroke-width="3.5"/><path d="M24 22L28 32M40 22L40 30M54 22L50 32" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="41" r="2.5" fill="#1A1A1A"/><circle cx="48" cy="41" r="2.5" fill="#1A1A1A"/><path d="M37 46Q40 49 43 46" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M12 42C8 40 8 48 15 47M68 42C72 40 72 48 65 47" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/></svg>
-},
-fish: {
-label: "魚排君",
-svg: <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M16 40C24 22 48 22 58 36L68 26V54L58 44C48 58 24 58 16 40Z" fill="#8ECAE6" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="37" r="2.8" fill="#1A1A1A"/><circle cx="38" cy="42" r="2" fill="#FF595E"/><path d="M33 45Q36 47 39 45" stroke="#1A1A1A" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="31" r="2.5" fill="#FFF" stroke="#1A1A1A" stroke-width="2"/></svg>
-},
-beef: {
-label: "牛牛君",
-svg: <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M22 24C16 16 12 24 20 30M58 24C64 16 68 24 60 30" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><rect x="18" y="24" width="44" height="36" rx="16" fill="#BC6C25" stroke="#1A1A1A" stroke-width="3.5"/><ellipse cx="40" cy="48" rx="13" ry="8" fill="#FAEDCD" stroke="#1A1A1A" stroke-width="2.5"/><circle cx="31" cy="35" r="2.5" fill="#1A1A1A"/><circle cx="49" cy="35" r="2.5" fill="#1A1A1A"/><circle cx="36" cy="48" r="1.8" fill="#1A1A1A"/><circle cx="44" cy="48" r="1.8" fill="#1A1A1A"/></svg>
-},
-veggie: {
-label: "菜菜君",
-svg: <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M40 24C34 12 24 16 32 26M40 24C46 12 56 16 48 26" fill="#8AC926" stroke="#1A1A1A" stroke-width="3"/><circle cx="40" cy="44" r="20" fill="#A7C957" stroke="#1A1A1A" stroke-width="3.5"/><circle cx="33" cy="42" r="2.5" fill="#1A1A1A"/><circle cx="47" cy="42" r="2.5" fill="#1A1A1A"/><path d="M36 49Q40 53 44 49" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
-},
-bento: {
-label: "便當君",
-svg: <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="16" y="22" width="48" height="38" rx="10" fill="#FFCA3A" stroke="#1A1A1A" stroke-width="3.5"/><line x1="16" y1="36" x2="64" y2="36" stroke="#1A1A1A" stroke-width="3"/><circle cx="32" cy="47" r="2.5" fill="#1A1A1A"/><circle cx="48" cy="47" r="2.5" fill="#1A1A1A"/><path d="M37 51Q40 54 43 51" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M32 16C32 12 36 12 36 16M44 16C44 12 48 12 48 16" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/></svg>
-}
-};
-function detectIconType(name, aiType) {
-if (aiType && CUTE_AVATARS[aiType]) return aiType;
-if (/雞|腿|鴨|鵝|翅|柳/.test(name)) return 'chicken';
-if (/排骨|豬|控肉|爌肉|三層|叉燒|香腸|鹹豬/.test(name)) return 'pork';
-if (/魚|蝦|海鮮|鯖|鮭|鱈|魷|花枝/.test(name)) return 'fish';
-if (/牛/.test(name)) return 'beef';
-if (/素|菜|蔬|豆腐|菇/.test(name)) return 'veggie';
-return 'bento';
-}
-let currentMenu = {
-storeName: "小黑雞招牌便當鋪",
-items: [
-{ name: "霸王炸雞腿便當", price: 115, icon: "chicken", rec: true },
-{ name: "古早味滷排骨飯", price: 100, icon: "pork", rec: true },
-{ name: "香煎鯖魚便當", price: 110, icon: "fish", rec: false },
-{ name: "紅燒牛腩燴飯", price: 125, icon: "beef", rec: false },
-{ name: "田園健康養生蔬食", price: 90, icon: "veggie", rec: false }
-]
-};
-let selectedItemIndex = null;
-let allOrders = [];
-let isAdminUnlocked = false;
-window.addEventListener('DOMContentLoaded', () => {
-const savedKey = localStorage.getItem('gemini_api_key');
-if (savedKey) document.getElementById('gemini-api-key').value = savedKey;
-loadAllData();
-});
-window.switchTab = (tab) => {
-['order', 'summary'].forEach(t => {
-document.getElementById(view-${t}).classList.toggle('hidden', t !== tab);
-const btn = document.getElementById(tab-${t});
-btn.classList.toggle('bg-[#FFCA3A]', t === tab);
-btn.classList.toggle('bg-white', t !== tab);
-});
-};
-window.loadAllData = async () => {
-try {
-const menuSnap = await getDoc(doc(db, 'bento_app', 'today_menu'));
-if (menuSnap.exists()) {
-currentMenu = menuSnap.data();
-}
-renderBentoCards();
-const ordersSnap = await getDocs(query(collection(db, 'bento_orders'), orderBy('createdAt', 'asc')));
-allOrders = ordersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-renderOrdersSummary();
-} catch (err) {
-console.warn("尚未連接 Firebase 或讀取失敗，先顯示預設菜單：", err);
-renderBentoCards();
-}
-};
-function renderBentoCards() {
-document.getElementById('header-store-name').textContent = currentMenu.storeName || "今日便當";
-const grid = document.getElementById('bento-grid');
-grid.innerHTML = '';
-currentMenu.items.forEach((item, idx) => {
-const iconKey = detectIconType(item.name, item.icon);
-const avatar = CUTE_AVATARS[iconKey];
-const isSelected = selectedItemIndex === idx;
-const card = document.createElement('div');
-card.onclick = () => selectBento(idx);
-card.className = sketch-card p-3 flex items-center gap-3 cursor-pointer ${isSelected ? 'selected' : ''};
-card.innerHTML = `
+    // 【2. 設定主揪團購密碼（預設為 8888，可自行修改）】
+    const ADMIN_PASSWORD = "9487";
 
-${avatar.svg}
-${avatar.label}
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
+    // 擬人化可愛手繪 SVG 圖庫
+    const CUTE_AVATARS = {
+      chicken: {
+        label: "雞腿君",
+        svg: `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M22 46C16 32 28 16 44 18C58 20 64 34 54 46C48 53 38 52 32 58L22 68C19 71 14 66 17 63L26 53C24 50 23 48 22 46Z" fill="#E07A5F" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/><circle cx="17" cy="67" r="4" fill="#FFF" stroke="#1A1A1A" stroke-width="3"/><circle cx="38" cy="31" r="2.5" fill="#1A1A1A"/><circle cx="48" cy="33" r="2.5" fill="#1A1A1A"/><path d="M40 38Q43 41 46 38" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M35 16L39 10L43 15L47 10L50 17" fill="#FFCA3A" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+      },
+      pork: {
+        label: "排骨君",
+        svg: `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="16" y="22" width="48" height="36" rx="14" fill="#D4A373" stroke="#1A1A1A" stroke-width="3.5"/><path d="M24 22L28 32M40 22L40 30M54 22L50 32" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="41" r="2.5" fill="#1A1A1A"/><circle cx="48" cy="41" r="2.5" fill="#1A1A1A"/><path d="M37 46Q40 49 43 46" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M12 42C8 40 8 48 15 47M68 42C72 40 72 48 65 47" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      fish: {
+        label: "魚排君",
+        svg: `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M16 40C24 22 48 22 58 36L68 26V54L58 44C48 58 24 58 16 40Z" fill="#8ECAE6" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="37" r="2.8" fill="#1A1A1A"/><circle cx="38" cy="42" r="2" fill="#FF595E"/><path d="M33 45Q36 47 39 45" stroke="#1A1A1A" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="31" r="2.5" fill="#FFF" stroke="#1A1A1A" stroke-width="2"/></svg>`
+      },
+      beef: {
+        label: "牛牛君",
+        svg: `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M22 24C16 16 12 24 20 30M58 24C64 16 68 24 60 30" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><rect x="18" y="24" width="44" height="36" rx="16" fill="#BC6C25" stroke="#1A1A1A" stroke-width="3.5"/><ellipse cx="40" cy="48" rx="13" ry="8" fill="#FAEDCD" stroke="#1A1A1A" stroke-width="2.5"/><circle cx="31" cy="35" r="2.5" fill="#1A1A1A"/><circle cx="49" cy="35" r="2.5" fill="#1A1A1A"/><circle cx="36" cy="48" r="1.8" fill="#1A1A1A"/><circle cx="44" cy="48" r="1.8" fill="#1A1A1A"/></svg>`
+      },
+      veggie: {
+        label: "菜菜君",
+        svg: `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><path d="M40 24C34 12 24 16 32 26M40 24C46 12 56 16 48 26" fill="#8AC926" stroke="#1A1A1A" stroke-width="3"/><circle cx="40" cy="44" r="20" fill="#A7C957" stroke="#1A1A1A" stroke-width="3.5"/><circle cx="33" cy="42" r="2.5" fill="#1A1A1A"/><circle cx="47" cy="42" r="2.5" fill="#1A1A1A"/><path d="M36 49Q40 53 44 49" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+      },
+      bento: {
+        label: "便當君",
+        svg: `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="16" y="22" width="48" height="38" rx="10" fill="#FFCA3A" stroke="#1A1A1A" stroke-width="3.5"/><line x1="16" y1="36" x2="64" y2="36" stroke="#1A1A1A" stroke-width="3"/><circle cx="32" cy="47" r="2.5" fill="#1A1A1A"/><circle cx="48" cy="47" r="2.5" fill="#1A1A1A"/><path d="M37 51Q40 54 43 51" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M32 16C32 12 36 12 36 16M44 16C44 12 48 12 48 16" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      }
+    };
 
+    function detectIconType(name, aiType) {
+      if (aiType && CUTE_AVATARS[aiType]) return aiType;
+      if (/雞|腿|鴨|鵝|翅|柳/.test(name)) return 'chicken';
+      if (/排骨|豬|控肉|爌肉|三層|叉燒|香腸|鹹豬/.test(name)) return 'pork';
+      if (/魚|蝦|海鮮|鯖|鮭|鱈|魷|花枝/.test(name)) return 'fish';
+      if (/牛/.test(name)) return 'beef';
+      if (/素|菜|蔬|豆腐|菇/.test(name)) return 'veggie';
+      return 'bento';
+    }
 
-${item.rec ? '推' : ''}
-${item.name}
-$${item.price}
-${isSelected ? '✓' : ''}
+    let currentMenu = {
+      storeName: "小黑雞招牌便當鋪",
+      items: [
+        { name: "霸王炸雞腿便當", price: 115, icon: "chicken", rec: true },
+        { name: "古早味滷排骨飯", price: 100, icon: "pork", rec: true },
+        { name: "香煎鯖魚便當", price: 110, icon: "fish", rec: false },
+        { name: "紅燒牛腩燴飯", price: 125, icon: "beef", rec: false },
+        { name: "田園健康養生蔬食", price: 90, icon: "veggie", rec: false }
+      ]
+    };
 
-`;
-grid.appendChild(card);
-});
-}
-window.selectBento = (idx) => {
-selectedItemIndex = idx;
-renderBentoCards();
-recalcOrder();
-};
-window.recalcOrder = () => {
-if (selectedItemIndex === null) return;
-const baseItem = currentMenu.items[selectedItemIndex];
-let addonsPrice = 0;
-const addonsNames = [];
-document.querySelectorAll('#addons-container input:checked').forEach(cb => {
-addonsPrice += Number(cb.dataset.price);
-addonsNames.push(cb.value);
-});
-const total = baseItem.price + addonsPrice;
-const addonText = addonsNames.length ?  + ${addonsNames.join('、')} : '';
-document.getElementById('selected-summary-text').textContent = ${baseItem.name}${addonText};
-document.getElementById('order-total-price').textContent = $${total};
-};
-window.submitOrder = async () => {
-const name = document.getElementById('user-name').value.trim();
-const dept = document.getElementById('user-dept').value;
-if (!name) return alert('請輸入你的姓名喔！');
-if (!dept) return alert('請選擇你的單位！');
-if (selectedItemIndex === null) return alert('你還沒點選要吃哪一個便當喔！');
-const baseItem = currentMenu.items[selectedItemIndex];
-const rice = document.querySelector('input[name="rice"]:checked').value;
-const note = document.getElementById('user-note').value.trim();
-let addonsPrice = 0;
-const addons = [];
-document.querySelectorAll('#addons-container input:checked').forEach(cb => {
-addonsPrice += Number(cb.dataset.price);
-addons.push(cb.value);
-});
-const total = baseItem.price + addonsPrice;
-try {
-await addDoc(collection(db, 'bento_orders'), {
-name,
-dept,
-bentoName: baseItem.name,
-rice,
-addons,
-note,
-total,
-createdAt: Date.now()
-});
-document.getElementById('user-note').value = '';
-document.querySelectorAll('#addons-container input:checked').forEach(cb => cb.checked = false);
-recalcOrder();
-await loadAllData();
-document.getElementById('success-modal').classList.remove('hidden');
-document.getElementById('success-modal').classList.add('flex');
-} catch (e) {
-alert('送出失敗！請確認 Firebase 設定碼是否已貼上並開啟 Firestore 測試模式。');
-console.error(e);
-}
-};
-window.closeSuccessModal = (goSummary) => {
-document.getElementById('success-modal').classList.add('hidden');
-document.getElementById('success-modal').classList.remove('flex');
-if (goSummary) switchTab('summary');
-};
-function renderOrdersSummary() {
-document.getElementById('order-count-badge').textContent = allOrders.length;
-const itemCountMap = {};
-let grandTotal = 0;
-allOrders.forEach(o => {
-grandTotal += o.total;
-itemCountMap[o.bentoName] = (itemCountMap[o.bentoName] || 0) + 1;
-});
-const summaryEl = document.getElementById('item-summary-list');
-if (allOrders.length === 0) {
-summaryEl.innerHTML = '目前尚無訂單...';
-} else {
-summaryEl.innerHTML = Object.entries(itemCountMap).map(([name, qty]) => <div class="flex justify-between items-center border-b border-dashed border-gray-400 pb-1.5 font-bold"> <span>🍱 ${name}</span> <span class="text-base font-black">${qty} 份</span> </div>).join('');
-}
-document.getElementById('grand-qty').textContent = allOrders.length;
-document.getElementById('grand-total').textContent = $${grandTotal};
-const sorted = [...allOrders].sort((a, b) => a.dept.localeCompare(b.dept, 'zh-Hant'));
-const personEl = document.getElementById('person-orders-list');
-if (sorted.length === 0) {
-personEl.innerHTML = '還沒有人送出訂單喔～';
-} else {
-personEl.innerHTML = sorted.map(o => {
-const tags = [
-o.rice !== '正常飯' ? o.rice : '',
-...(o.addons || []),
-o.note ? 備註:${o.note} : ''
-].filter(Boolean).join(' / ');
-return `
+    let selectedItemIndex = null;
+    let allOrders = [];
+    let isAdminUnlocked = false;
 
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('gemini_api_key');
+      if (savedKey) document.getElementById('gemini-api-key').value = savedKey;
+      loadAllData();
+    });
 
+    window.switchTab = (tab) => {
+      ['order', 'summary'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle('bg-[#FFCA3A]', t === tab);
+        btn.classList.toggle('bg-white', t !== tab);
+      });
+    };
 
-${o.dept}
-${o.name}
-\(o.bentoName\){tags ? <span class="text-xs text-[#FF595E]">(${tags})</span> : ''}
-$${o.total}
-${isAdminUnlocked ? <button onclick="deleteSingleOrder('${o.id}')" class="sketch-btn bg-[#FF595E] text-white px-2 py-1 text-xs">刪除</button> : ''}
+    window.loadAllData = async () => {
+      try {
+        const menuSnap = await getDoc(doc(db, 'bento_app', 'today_menu'));
+        if (menuSnap.exists()) {
+          currentMenu = menuSnap.data();
+        }
+        renderBentoCards();
 
+        const ordersSnap = await getDocs(query(collection(db, 'bento_orders'), orderBy('createdAt', 'asc')));
+        allOrders = ordersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOrdersSummary();
+      } catch (err) {
+        console.warn("尚未連接 Firebase 或讀取失敗，先顯示預設菜單：", err);
+        renderBentoCards();
+      }
+    };
 
-`;
-}).join('');
-}
-}
-window.copyForShop = () => {
-if (allOrders.length === 0) return alert('目前還沒有訂單可以複製喔！');
-const groupMap = {};
-let totalMoney = 0;
-allOrders.forEach(o => {
-totalMoney += o.total;
-const custom = [o.rice !== '正常飯' ? o.rice : '', ...(o.addons || []), o.note].filter(Boolean).join('、');
-const label = custom ? ${o.bentoName} (${custom}) : o.bentoName;
-groupMap[label] = (groupMap[label] || 0) + 1;
-});
-const lines = Object.entries(groupMap).map(([k, v]) => • ${k} x ${v});
-const text = 【${currentMenu.storeName} 訂餐清單】\n +
-lines.join('\n') +
-\n--------------------\n總共：${allOrders.length} 個便當 ｜ 總金額：$${totalMoney};
-navigator.clipboard.writeText(text);
-alert('已複製店家叫餐清單：\n\n' + text);
-};
-window.unlockAdmin = () => {
-const pwd = document.getElementById('admin-pwd-input').value;
-if (pwd !== ADMIN_PASSWORD) return alert('團購密碼錯誤！');
-isAdminUnlocked = true;
-document.getElementById('admin-lock-bar').classList.add('hidden');
-document.getElementById('admin-panel').classList.remove('hidden');
-document.getElementById('edit-store-name').value = currentMenu.storeName || '';
-renderAdminEditor();
-renderOrdersSummary();
-};
-window.saveGeminiKey = () => {
-localStorage.setItem('gemini_api_key', document.getElementById('gemini-api-key').value.trim());
-};
-function renderAdminEditor() {
-const container = document.getElementById('admin-menu-editor');
-container.innerHTML = '';
-currentMenu.items.forEach((item) => {
-const iconKey = detectIconType(item.name, item.icon);
-const row = document.createElement('div');
-row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2 bg-[#FAF9F6] p-2 rounded-xl border border-[#1A1A1A] admin-item-row';
-row.innerHTML = `
+    function renderBentoCards() {
+      document.getElementById('header-store-name').textContent = currentMenu.storeName || "今日便當";
+      const grid = document.getElementById('bento-grid');
+      grid.innerHTML = '';
 
-<option value="chicken" ${iconKey==='chicken'?'selected':''}>🍗 雞腿君
-<option value="pork" ${iconKey==='pork'?'selected':''}>🥩 排骨君
-<option value="fish" ${iconKey==='fish'?'selected':''}>🐟 魚排君
-<option value="beef" ${iconKey==='beef'?'selected':''}>🐮 牛牛君
-<option value="veggie" ${iconKey==='veggie'?'selected':''}>🥬 菜菜君
-<option value="bento" ${iconKey==='bento'?'selected':''}>🍱 便當君
+      currentMenu.items.forEach((item, idx) => {
+        const iconKey = detectIconType(item.name, item.icon);
+        const avatar = CUTE_AVATARS[iconKey];
+        const isSelected = selectedItemIndex === idx;
 
+        const card = document.createElement('div');
+        card.onclick = () => selectBento(idx);
+        card.className = `sketch-card p-3 flex items-center gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="text-center">
+            ${avatar.svg}
+            <span class="block text-[10px] font-bold text-gray-500 -mt-1">${avatar.label}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              ${item.rec ? '<span class="bg-[#FF595E] text-white text-[10px] font-black px-1.5 py-0.5 rounded shrink-0">推</span>' : ''}
+              <h3 class="font-black text-base truncate">${item.name}</h3>
+            </div>
+            <p class="text-lg font-black text-[#1A1A1A] mt-1">$${item.price}</p>
+          </div>
+          <div class="w-6 h-6 rounded-full border-2 border-[#1A1A1A] flex items-center justify-center font-black text-xs ${isSelected ? 'bg-[#1A1A1A] text-white' : 'bg-white'}">
+            ${isSelected ? '✓' : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
 
-✕
-`;
-container.appendChild(row);
-});
-}
-window.addAdminMenuRow = () => {
-currentMenu.items.push({ name: "", price: 100, icon: "bento", rec: false });
-renderAdminEditor();
-};
-window.scanMenuPhoto = async () => {
-const apiKey = document.getElementById('gemini-api-key').value.trim();
-const fileInput = document.getElementById('menu-photo-input');
-const msgEl = document.getElementById('ai-scan-msg');
-if (!apiKey) return alert('請先在上方填入你的 Gemini API Key！');
-if (!fileInput.files[0]) return alert('請先選擇一張便當菜單照片！');
-msgEl.textContent = '🐥 小黑雞正在辨識菜單並配對擬人化角色中，請稍候...';
-const file = fileInput.files[0];
-const base64 = await new Promise((resolve) => {
-const r = new FileReader();
-r.onload = () => resolve(r.result.split(',')[1]);
-r.readAsDataURL(file);
-});
-try {
-const res = await fetch(https://googleapis.com{apiKey}, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-contents: [{
-parts: [
-{ text: "請辨識這張便當店菜單照片，擷取所有便當品項與價格，並根據主菜肉類判斷 icon 類型（僅限填入 chicken, pork, fish, beef, veggie, bento 其中之一）。請只回傳純 JSON 陣列，不要有 markdown 標記。範例：[{"name":"招牌雞腿飯","price":110,"icon":"chicken","rec":true}]" },
-{ inline_data: { mime_type: file.type, data: base64 } }
-]
-}]
-})
-});
-const data = await res.json();
-const raw = data.candidates[0].content.parts[0].text.replace(/json|/g, '').trim();
-const parsed = JSON.parse(raw);
-currentMenu.items = parsed.map(x => ({
-name: x.name,
-price: Number(x.price) || 0,
-icon: detectIconType(x.name, x.icon),
-rec: Boolean(x.rec)
-}));
-renderAdminEditor();
-msgEl.textContent = ✅ 成功辨識 ${currentMenu.items.length} 個品項並配對可愛圖案！確認無誤後請按下方「儲存並發布」。;
-} catch (err) {
-console.error(err);
-msgEl.textContent = '❌ 辨識失敗，請確認 API Key 是否有效或照片文字是否清晰。';
-}
-};
-window.saveNewMenuToCloud = async () => {
-const storeName = document.getElementById('edit-store-name').value.trim() || "今日便當";
-const newItems = [];
-document.querySelectorAll('.admin-item-row').forEach(row => {
-const name = row.querySelector('.admin-name').value.trim();
-const price = Number(row.querySelector('.admin-price').value);
-const icon = row.querySelector('.admin-icon').value;
-const rec = row.querySelector('.admin-rec').checked;
-if (name) newItems.push({ name, price, icon, rec });
-});
-if (newItems.length === 0) return alert('請至少保留一個便當品項！');
-try {
-await setDoc(doc(db, 'bento_app', 'today_menu'), {
-storeName,
-items: newItems,
-updatedAt: Date.now()
-});
-selectedItemIndex = null;
-await loadAllData();
-alert('🎉 今日菜單已更新發布！全體同事重新整理就能看到最新菜單與可愛圖案囉！');
-switchTab('order');
-} catch (e) {
-alert('儲存失敗！請確認 Firebase 設定碼是否正確貼上。');
-console.error(e);
-}
-};
-window.deleteSingleOrder = async (orderId) => {
-if (!confirm('確定要刪除這筆訂單嗎？')) return;
-await deleteDoc(doc(db, 'bento_orders', orderId));
-await loadAllData();
-};
-window.clearAllOrders = async () => {
-if (!confirm('確定要清空今日所有訂單嗎？（通常在隔天開新團前使用）')) return;
-for (const o of allOrders) {
-await deleteDoc(doc(db, 'bento_orders', o.id));
-}
-await loadAllData();
-alert('已清空所有訂單！');
-};
+    window.selectBento = (idx) => {
+      selectedItemIndex = idx;
+      renderBentoCards();
+      recalcOrder();
+    };
 
+    window.recalcOrder = () => {
+      if (selectedItemIndex === null) return;
+      const baseItem = currentMenu.items[selectedItemIndex];
+      let addonsPrice = 0;
+      const addonsNames = [];
+      document.querySelectorAll('#addons-container input:checked').forEach(cb => {
+        addonsPrice += Number(cb.dataset.price);
+        addonsNames.push(cb.value);
+      });
 
+      const total = baseItem.price + addonsPrice;
+      const addonText = addonsNames.length ? ` + ${addonsNames.join('、')}` : '';
+      document.getElementById('selected-summary-text').textContent = `${baseItem.name}${addonText}`;
+      document.getElementById('order-total-price').textContent = `$${total}`;
+    };
 
-<FollowUp>
-照著這四個步驟操作時，如果有任何一步畫面跟你想的不一樣，隨時告訴我你卡在哪一步，或直接把你想客製化調整的細節（例如**貴公司的部門名稱列表**、**想新增的配菜選項**）告訴我，我馬上幫你調整！
-</FollowUp>
+    window.submitOrder = async () => {
+      const name = document.getElementById('user-name').value.trim();
+      const dept = document.getElementById('user-dept').value;
+      if (!name) return alert('請輸入你的姓名喔！');
+      if (!dept) return alert('請選擇你的單位！');
+      if (selectedItemIndex === null) return alert('你還沒點選要吃哪一個便當喔！');
+
+      const baseItem = currentMenu.items[selectedItemIndex];
+      const rice = document.querySelector('input[name="rice"]:checked').value;
+      const note = document.getElementById('user-note').value.trim();
+
+      let addonsPrice = 0;
+      const addons = [];
+      document.querySelectorAll('#addons-container input:checked').forEach(cb => {
+        addonsPrice += Number(cb.dataset.price);
+        addons.push(cb.value);
+      });
+
+      const total = baseItem.price + addonsPrice;
+
+      try {
+        await addDoc(collection(db, 'bento_orders'), {
+          name,
+          dept,
+          bentoName: baseItem.name,
+          rice,
+          addons,
+          note,
+          total,
+          createdAt: Date.now()
+        });
+
+        document.getElementById('user-note').value = '';
+        document.querySelectorAll('#addons-container input:checked').forEach(cb => cb.checked = false);
+        recalcOrder();
+
+        await loadAllData();
+        document.getElementById('success-modal').classList.remove('hidden');
+        document.getElementById('success-modal').classList.add('flex');
+      } catch (e) {
+        alert('送出失敗！請確認 Firebase 設定碼是否已貼上並開啟 Firestore 測試模式。');
+        console.error(e);
+      }
+    };
+
+    window.closeSuccessModal = (goSummary) => {
+      document.getElementById('success-modal').classList.add('hidden');
+      document.getElementById('success-modal').classList.remove('flex');
+      if (goSummary) switchTab('summary');
+    };
+
+    function renderOrdersSummary() {
+      document.getElementById('order-count-badge').textContent = allOrders.length;
+
+      const itemCountMap = {};
+      let grandTotal = 0;
+
+      allOrders.forEach(o => {
+        grandTotal += o.total;
+        itemCountMap[o.bentoName] = (itemCountMap[o.bentoName] || 0) + 1;
+      });
+
+      const summaryEl = document.getElementById('item-summary-list');
+      if (allOrders.length === 0) {
+        summaryEl.innerHTML = '<p class="text-gray-500">目前尚無訂單...</p>';
+      } else {
+        summaryEl.innerHTML = Object.entries(itemCountMap).map(([name, qty]) => `
+          <div class="flex justify-between items-center border-b border-dashed border-gray-400 pb-1.5 font-bold">
+            <span>🍱 ${name}</span>
+            <span class="text-base font-black">${qty} 份</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('grand-qty').textContent = allOrders.length;
+      document.getElementById('grand-total').textContent = `$${grandTotal}`;
+
+      const sorted = [...allOrders].sort((a, b) => a.dept.localeCompare(b.dept, 'zh-Hant'));
+      const personEl = document.getElementById('person-orders-list');
+      if (sorted.length === 0) {
+        personEl.innerHTML = '<p class="text-gray-500">還沒有人送出訂單喔～</p>';
+      } else {
+        personEl.innerHTML = sorted.map(o => {
+          const tags = [
+            o.rice !== '正常飯' ? o.rice : '',
+            ...(o.addons || []),
+            o.note ? `備註:${o.note}` : ''
+          ].filter(Boolean).join(' / ');
+
+          return `
+            <div class="flex items-center justify-between p-3 border-2 border-[#1A1A1A] rounded-xl bg-white">
+              <div class="min-w-0 pr-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="bg-gray-200 border border-black text-[11px] font-bold px-1.5 py-0.5 rounded">${o.dept}</span>
+                  <strong class="text-base">${o.name}</strong>
+                </div>
+                <p class="text-sm font-bold mt-1 text-gray-800">
+                  ${o.bentoName} ${tags ? `<span class="text-xs text-[#FF595E]">(${tags})</span>` : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-black text-base">$${o.total}</span>
+                ${isAdminUnlocked ? `<button onclick="deleteSingleOrder('${o.id}')" class="sketch-btn bg-[#FF595E] text-white px-2 py-1 text-xs">刪除</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    window.copyForShop = () => {
+      if (allOrders.length === 0) return alert('目前還沒有訂單可以複製喔！');
+      const groupMap = {};
+      let totalMoney = 0;
+
+      allOrders.forEach(o => {
+        totalMoney += o.total;
+        const custom = [o.rice !== '正常飯' ? o.rice : '', ...(o.addons || []), o.note].filter(Boolean).join('、');
+        const label = custom ? `${o.bentoName} (${custom})` : o.bentoName;
+        groupMap[label] = (groupMap[label] || 0) + 1;
+      });
+
+      const lines = Object.entries(groupMap).map(([k, v]) => `• ${k} x ${v}`);
+      const text = `【${currentMenu.storeName} 訂餐清單】\n` +
+        lines.join('\n') +
+        `\n--------------------\n總共：${allOrders.length} 個便當 ｜ 總金額：$${totalMoney}`;
+
+      navigator.clipboard.writeText(text);
+      alert('已複製店家叫餐清單：\n\n' + text);
+    };
+
+    window.unlockAdmin = () => {
+      const pwd = document.getElementById('admin-pwd-input').value;
+      if (pwd !== ADMIN_PASSWORD) return alert('團購密碼錯誤！');
+      isAdminUnlocked = true;
+      document.getElementById('admin-lock-bar').classList.add('hidden');
+      document.getElementById('admin-panel').classList.remove('hidden');
+      document.getElementById('edit-store-name').value = currentMenu.storeName || '';
+      renderAdminEditor();
+      renderOrdersSummary();
+    };
+
+    window.saveGeminiKey = () => {
+      localStorage.setItem('gemini_api_key', document.getElementById('gemini-api-key').value.trim());
+    };
+
+    function renderAdminEditor() {
+      const container = document.getElementById('admin-menu-editor');
+      container.innerHTML = '';
+      currentMenu.items.forEach((item) => {
+        const iconKey = detectIconType(item.name, item.icon);
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2 bg-[#FAF9F6] p-2 rounded-xl border border-[#1A1A1A] admin-item-row';
+        row.innerHTML = `
+          <select class="sketch-input text-xs py-1 px-1.5 admin-icon">
+            <option value="chicken" ${iconKey==='chicken'?'selected':''}>🍗 雞腿君</option>
+            <option value="pork" ${iconKey==='pork'?'selected':''}>🥩 排骨君</option>
+            <option value="fish" ${iconKey==='fish'?'selected':''}>🐟 魚排君</option>
+            <option value="beef" ${iconKey==='beef'?'selected':''}>🐮 牛牛君</option>
+            <option value="veggie" ${iconKey==='veggie'?'selected':''}>🥬 菜菜君</option>
+            <option value="bento" ${iconKey==='bento'?'selected':''}>🍱 便當君</option>
+          </select>
+          <input type="text" value="${item.name}" placeholder="便當名稱" class="sketch-input text-xs py-1 flex-1 admin-name" />
+          <input type="number" value="${item.price}" placeholder="價格" class="sketch-input text-xs py-1 w-20 admin-price" />
+          <label class="text-xs font-bold flex items-center gap-1 shrink-0">
+            <input type="checkbox" ${item.rec?'checked':''} class="accent-black admin-rec"> 推
+          </label>
+          <button onclick="this.parentElement.remove()" class="sketch-btn bg-[#FF595E] text-white px-2 py-1 text-xs">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    window.addAdminMenuRow = () => {
+      currentMenu.items.push({ name: "", price: 100, icon: "bento", rec: false });
+      renderAdminEditor();
+    };
+
+    window.scanMenuPhoto = async () => {
+      const apiKey = document.getElementById('gemini-api-key').value.trim();
+      const fileInput = document.getElementById('menu-photo-input');
+      const msgEl = document.getElementById('ai-scan-msg');
+
+      if (!apiKey) return alert('請先在上方填入你的 Gemini API Key！');
+      if (!fileInput.files[0]) return alert('請先選擇一張便當菜單照片！');
+
+      msgEl.textContent = '🐥 小黑雞正在辨識菜單並配對擬人化角色中，請稍候...';
+      const file = fileInput.files[0];
+      const base64 = await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(',')[1]);
+        r.readAsDataURL(file);
+      });
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: "請辨識這張便當店菜單照片，擷取所有便當品項與價格，並根據主菜肉類判斷 icon 類型（僅限填入 chicken, pork, fish, beef, veggie, bento 其中之一）。請只回傳純 JSON 陣列，不要有 markdown 標記。範例：[{\"name\":\"招牌雞腿飯\",\"price\":110,\"icon\":\"chicken\",\"rec\":true}]" },
+                { inline_data: { mime_type: file.type, data: base64 } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(raw);
+
+        currentMenu.items = parsed.map(x => ({
+          name: x.name,
+          price: Number(x.price) || 0,
+          icon: detectIconType(x.name, x.icon),
+          rec: Boolean(x.rec)
+        }));
+        renderAdminEditor();
+        msgEl.textContent = `✅ 成功辨識 ${currentMenu.items.length} 個品項並配對可愛圖案！確認無誤後請按下方「儲存並發布」。`;
+      } catch (err) {
+        console.error(err);
+        msgEl.textContent = '❌ 辨識失敗，請確認 API Key 是否有效或照片文字是否清晰。';
+      }
+    };
+
+    window.saveNewMenuToCloud = async () => {
+      const storeName = document.getElementById('edit-store-name').value.trim() || "今日便當";
+      const newItems = [];
+      document.querySelectorAll('.admin-item-row').forEach(row => {
+        const name = row.querySelector('.admin-name').value.trim();
+        const price = Number(row.querySelector('.admin-price').value);
+        const icon = row.querySelector('.admin-icon').value;
+        const rec = row.querySelector('.admin-rec').checked;
+        if (name) newItems.push({ name, price, icon, rec });
+      });
+
+      if (newItems.length === 0) return alert('請至少保留一個便當品項！');
+
+      try {
+        await setDoc(doc(db, 'bento_app', 'today_menu'), {
+          storeName,
+          items: newItems,
+          updatedAt: Date.now()
+        });
+        selectedItemIndex = null;
+        await loadAllData();
+        alert('🎉 今日菜單已更新發布！全體同事重新整理就能看到最新菜單與可愛圖案囉！');
+        switchTab('order');
+      } catch (e) {
+        alert('儲存失敗！請確認 Firebase 設定碼是否正確貼上。');
+        console.error(e);
+      }
+    };
+
+    window.deleteSingleOrder = async (orderId) => {
+      if (!confirm('確定要刪除這筆訂單嗎？')) return;
+      await deleteDoc(doc(db, 'bento_orders', orderId));
+      await loadAllData();
+    };
+
+    window.clearAllOrders = async () => {
+      if (!confirm('確定要清空今日所有訂單嗎？（通常在隔天開新團前使用）')) return;
+      for (const o of allOrders) {
+        await deleteDoc(doc(db, 'bento_orders', o.id));
+      }
+      await loadAllData();
+      alert('已清空所有訂單！');
+    };
+  </script>
+</body>
+</html>
